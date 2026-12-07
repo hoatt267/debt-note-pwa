@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Debt Note</title>
+
+  <!-- PWA & iOS Home Screen Meta -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Debt Note" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+
+  <link rel="stylesheet" href="./styles.css?v=2" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- ================= SCREEN 1: PEOPLE LIST ================= -->
+    <section id="screen-people" class="screen active" aria-label="People list">
+      <header class="top-header">
+        <div class="header-row">
+          <div>
+            <h1 class="app-title">Debt Note</h1>
+            <p class="app-subtitle">Personal borrow &amp; lend tracker</p>
+          </div>
+          <div class="header-actions">
+            <button id="btn-install-help" class="icon-btn subtle" type="button" title="How to install on iPhone" aria-label="How to install on iPhone">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 16V4"></path>
+                <path d="m8 8 4-4 4 4"></path>
+                <rect x="4" y="12" width="16" height="9" rx="2"></rect>
+              </svg>
+            </button>
+            <button id="btn-backup" class="icon-btn subtle" type="button" title="Backup or restore data" aria-label="Backup or restore data">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Global Summary Dashboard -->
+        <div class="summary-grid">
+          <div class="summary-card green">
+            <span class="summary-label">Others Pay Me</span>
+            <strong id="total-receivable" class="summary-value">+0</strong>
+          </div>
+          <div class="summary-card red">
+            <span class="summary-label">I Pay Others</span>
+            <strong id="total-payable" class="summary-value">-0</strong>
+          </div>
+        </div>
+        <div id="net-banner" class="net-banner neutral">
+          <span>Final Net Balance</span>
+          <strong id="total-net">0</strong>
+        </div>
+      </header>
+
+      <main class="content-area">
+        <!-- Filter & Search Controls -->
+        <div class="toolbar">
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input id="search-people" type="search" placeholder="Search person..." autocomplete="off" />
+          </div>
+          <div class="filter-pills" role="tablist" aria-label="Balance filter">
+            <button class="pill active" data-filter="all" type="button">All</button>
+            <button class="pill pill-green" data-filter="green" type="button">Pays Me</button>
+            <button class="pill pill-red" data-filter="red" type="button">I Pay</button>
+          </div>
+        </div>
+
+        <!-- List of Users -->
+        <div id="people-list" class="card-list" role="list"></div>
+
+        <!-- Empty State -->
+        <div id="people-empty" class="empty-state hidden">
+          <div class="empty-icon">
+            <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <line x1="19" y1="8" x2="19" y2="14"></line>
+              <line x1="22" y1="11" x2="16" y2="11"></line>
+            </svg>
+          </div>
+          <h2>No debt notes yet</h2>
+          <p>Add a person or record a borrow. Green means they borrowed from you; red means you borrowed from them.</p>
+        </div>
+      </main>
+
+      <!-- Bottom Floating Action Bar -->
+      <div class="bottom-bar">
+        <button id="btn-add-person-only" class="btn btn-secondary" type="button">
+          + Person
+        </button>
+        <button id="btn-add-debt-home" class="btn btn-primary" type="button">
+          + Add Borrow Note
+        </button>
+      </div>
+    </section>
+
+    <!-- ================= SCREEN 2: PERSON DETAIL ================= -->
+    <section id="screen-detail" class="screen" aria-label="Person borrow notes">
+      <header class="top-header detail-header">
+        <div class="detail-nav">
+          <button id="btn-back" class="back-btn" type="button" aria-label="Back to people list">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+            <span>Back</span>
+          </button>
+          <button id="btn-settle-person-detail" class="settle-all-btn" type="button" title="Mark all done &amp; remove person">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+              <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+            <span>All Done</span>
+          </button>
+        </div>
+
+        <div class="person-hero">
+          <div class="person-hero-top">
+            <div id="detail-avatar" class="avatar large">A</div>
+            <div class="person-hero-info">
+              <h1 id="detail-name" class="detail-title">Person</h1>
+              <span id="detail-status-label" class="status-badge neutral">Settled</span>
+            </div>
+          </div>
+
+          <div id="detail-final-box" class="detail-final-box neutral">
+            <span id="detail-final-caption">Final Amount</span>
+            <strong id="detail-final-amount">0</strong>
+          </div>
+
+          <div class="detail-breakdown">
+            <div class="breakdown-item green-text">
+              <span>They borrowed:</span>
+              <strong id="detail-lent-sum">+0</strong>
+            </div>
+            <div class="breakdown-divider"></div>
+            <div class="breakdown-item red-text">
+              <span>I borrowed:</span>
+              <strong id="detail-borrowed-sum">-0</strong>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="content-area">
+        <div class="section-heading">
+          <h2>Borrow Notes</h2>
+          <span id="detail-note-count" class="count-chip">0 notes</span>
+        </div>
+
+        <div id="notes-list" class="card-list" role="list"></div>
+
+        <div id="notes-empty" class="empty-state compact hidden">
+          <p>No active borrow notes for this person.</p>
+          <button id="btn-remove-empty-person" class="btn btn-outline-danger small" type="button">
+            Remove Person from List
+          </button>
+        </div>
+      </main>
+
+      <div class="bottom-bar single">
+        <button id="btn-add-note-detail" class="btn btn-primary full" type="button">
+          + Add Borrow Note
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ================= MODAL: ADD / EDIT BORROW NOTE ================= -->
+  <div id="modal-note" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-note-title">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 id="modal-note-title">New Borrow Note</h2>
+        <button id="btn-close-note-modal" class="icon-btn" type="button" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form id="form-note" class="sheet-form" novalidate>
+        <input type="hidden" id="note-edit-id" value="" />
+
+        <!-- Person Name Field (shown when adding from Screen 1, locked/prefilled on Screen 2) -->
+        <div id="person-field-group" class="form-group">
+          <label for="input-person-name">Person Name</label>
+          <input id="input-person-name" type="text" placeholder="e.g. Minh, Sarah, Alex..." list="existing-people-datalist" required autocomplete="off" />
+          <datalist id="existing-people-datalist"></datalist>
+          <div id="quick-person-chips" class="person-chips"></div>
+        </div>
+
+        <!-- Type Selector: Green vs Red -->
+        <div class="form-group">
+          <label>Who Borrowed?</label>
+          <div class="type-toggle" role="radiogroup" aria-label="Borrow direction">
+            <button type="button" id="type-lent" class="type-option green active" data-type="lent">
+              <span class="type-dot green"></span>
+              <span class="type-main">They Borrow Me</span>
+              <span class="type-sub">Green (+)</span>
+            </button>
+            <button type="button" id="type-borrowed" class="type-option red" data-type="borrowed">
+              <span class="type-dot red"></span>
+              <span class="type-main">I Borrow</span>
+              <span class="type-sub">Red (-)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Amount -->
+        <div class="form-group">
+          <label for="input-amount">Amount</label>
+          <div id="amount-input-wrap" class="amount-wrap green">
+            <span id="amount-sign" class="amount-sign">+</span>
+            <input id="input-amount" type="text" inputmode="decimal" placeholder="0" required autocomplete="off" />
+          </div>
+        </div>
+
+        <!-- Reason / Note (Optional) -->
+        <div class="form-group">
+          <label for="input-reason">Reason / Note <span class="optional-tag">(Optional)</span></label>
+          <input id="input-reason" type="text" placeholder="Optional — e.g. Lunch, Coffee, Ticket..." autocomplete="off" />
+        </div>
+
+        <!-- Date -->
+        <div class="form-group">
+          <label for="input-date">Date</label>
+          <input id="input-date" type="date" required />
+        </div>
+
+        <p id="form-note-error" class="form-error hidden"></p>
+
+        <div class="sheet-actions">
+          <button type="button" id="btn-cancel-note" class="btn btn-secondary">Cancel</button>
+          <button type="submit" id="btn-save-note" class="btn btn-save-green">Save Note</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: ADD PERSON ONLY ================= -->
+  <div id="modal-person" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-person-title">
+    <div class="modal-sheet compact">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 id="modal-person-title">Add Person</h2>
+        <button id="btn-close-person-modal" class="icon-btn" type="button" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <form id="form-person" class="sheet-form" novalidate>
+        <div class="form-group">
+          <label for="input-new-person">Person Name</label>
+          <input id="input-new-person" type="text" placeholder="Enter person's name..." required autocomplete="off" />
+        </div>
+        <p id="form-person-error" class="form-error hidden"></p>
+        <div class="sheet-actions">
+          <button type="button" id="btn-cancel-person" class="btn btn-secondary">Cancel</button>
+          <button type="submit" class="btn btn-primary">Add &amp; Open</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= CONFIRMATION POPUP (MARK DONE) ================= -->
+  <div id="modal-confirm" class="modal-backdrop center hidden" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+    <div class="confirm-dialog">
+      <div class="confirm-icon-wrap">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+          <polyline points="22 4 12 14.01 9 11.01"></polyline>
+        </svg>
+      </div>
+      <h3 id="confirm-title">Mark as Done?</h3>
+      <p id="confirm-message">This item will be marked done and removed.</p>
+      <div id="confirm-preview" class="confirm-preview"></div>
+      <div class="confirm-buttons">
+        <button id="btn-confirm-cancel" class="confirm-btn cancel" type="button">Cancel</button>
+        <button id="btn-confirm-ok" class="confirm-btn ok" type="button">Mark Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: BACKUP & INSTALL GUIDE ================= -->
+  <div id="modal-info" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="info-title">
+    <div class="modal-sheet compact">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 id="info-title">Info</h2>
+        <button id="btn-close-info" class="icon-btn" type="button" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div id="info-body" class="info-body"></div>
+    </div>
+  </div>
+
+  <input id="file-import-input" type="file" accept="application/json,.json" class="hidden" />
+
+  <script src="./app.js?v=2"></script>
+</body>
+</html>
