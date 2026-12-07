@@ -1,9 +1,9 @@
-const CACHE_NAME = 'debt-note-pwa-v2';
+const CACHE_NAME = 'debt-note-pwa-v3';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css?v=2',
-  './app.js?v=2',
+  './styles.css?v=3',
+  './app.js?v=3',
   './styles.css',
   './app.js',
   './manifest.json',
